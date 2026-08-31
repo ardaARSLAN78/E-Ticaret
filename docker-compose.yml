@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  kobi-cms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kobi_cms_ecommerce
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    volumes:
+      - kobi_db_data:/app/prisma
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  kobi_db_data:
+    driver: local

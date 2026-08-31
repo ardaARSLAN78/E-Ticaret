@@ -1,0 +1,237 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model SiteSetting {
+  id                 String   @id @default("default")
+  siteName           String   @default("AlgoraQuant")
+  siteSlogan         String   @default("Kadın, erkek ve ev tekstili — kaliteli kumaş, net fiyat.")
+  logoUrl            String?
+  faviconUrl         String?
+  primaryColor       String   @default("#1e4b3e")
+  accentColor        String   @default("#2a6955")
+  phone              String   @default("+90 (850) 123 45 67")
+  email              String   @default("info@algoraquant.com")
+  whatsapp           String   @default("+90 555 123 45 67")
+  address            String   @default("Maslak Mah. Büyükdere Cad. No: 123 Sarıyer / İstanbul")
+  headerAnnouncement String   @default("✨ Tüm alışverişlerde 500 TL üzeri Ücretsiz Kargo!")
+  footerText         String   @default("© 2026 AlgoraQuant E-Ticaret Altyapısı. Tüm hakları saklıdır.")
+  taxNumber          String?
+  taxOffice          String?
+  instagramUrl       String?  @default("https://instagram.com/algoraquant")
+  facebookUrl        String?  @default("https://facebook.com/algoraquant")
+  twitterUrl         String?  @default("https://x.com/algoraquant")
+  updatedAt          DateTime @updatedAt
+}
+
+model HeroSection {
+  id               String   @id @default("default")
+  topLabel         String   @default("AlgoraQuant")
+  title            String   @default("Kumaştan yaşam alanına")
+  description      String   @default("Hazır giyim ve ev tekstili ürünlerimizi keşfedin. Görseller yakında; içerik ve stok hazır.")
+  primaryBtnText   String   @default("Alışverişe Başla")
+  primaryBtnLink   String   @default("/urunler")
+  secondaryBtnText String   @default("Hakkımızda")
+  secondaryBtnLink String   @default("/sayfa/hakkimizda")
+  imageUrl         String   @default("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80")
+  isActive         Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
+
+model MainSlider {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String?
+  btnText     String?  @default("Ürünleri İncele")
+  btnLink     String   @default("/urunler")
+  imageUrl    String
+  orderIndex  Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model TrustBadge {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String
+  icon        String   @default("Truck")
+  orderIndex  Int      @default(0)
+  isActive    Boolean  @default(true)
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  orderIndex  Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  title            String
+  slug             String           @unique
+  shortDescription String?
+  description      String
+  sku              String           @unique
+  barcode          String?
+  price            Float
+  discountPrice    Float?
+  stock            Int              @default(10)
+  isFeatured       Boolean          @default(false)
+  isNew            Boolean          @default(true)
+  isActive         Boolean          @default(true)
+  categoryId       String
+  category         Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  images           String           @default("[]") // JSON array of string URLs
+  specs            String           @default("{}") // JSON key-value
+  variants         ProductVariant[]
+  reviews          ProductReview[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id            String   @id @default(cuid())
+  sku           String   @unique
+  color         String?
+  size          String?
+  material      String?
+  priceModifier Float    @default(0)
+  stock         Int      @default(5)
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductReview {
+  id        String   @id @default(cuid())
+  userName  String
+  userEmail String?
+  rating    Int      @default(5)
+  comment   String
+  isApproved Boolean @default(true)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  customerName   String
+  customerEmail  String
+  customerPhone  String
+  city           String
+  district       String
+  fullAddress    String
+  subTotal       Float
+  shippingCost   Float       @default(0)
+  discountAmount Float       @default(0)
+  totalAmount    Float
+  paymentMethod  String      @default("HAVALE") // HAVALE, KAPIDA, PAYTR, IYZICO
+  paymentStatus  String      @default("PENDING") // PENDING, PAID, FAILED, REFUNDED
+  orderStatus    String      @default("PENDING") // PENDING, PREPARING, SHIPPED, DELIVERED, CANCELLED
+  cargoCompany   String?     // ARAS, YURTICI, SURAT, DHL
+  trackingNumber String?
+  notes          String?
+  itemsJson      String      // JSON array of items {productId, title, variant, price, quantity, image}
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  discountType   String    @default("PERCENT") // PERCENT, FIXED
+  discountValue  Float
+  minOrderAmount Float     @default(0)
+  maxUsage       Int       @default(100)
+  usedCount      Int       @default(0)
+  expiresAt      DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  summary     String
+  content     String
+  imageUrl    String
+  category    String   @default("Rehber")
+  tags        String   @default("tekstil,stil,moda")
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  question   String
+  answer     String
+  category   String   @default("Genel")
+  orderIndex Int      @default(0)
+  isActive   Boolean  @default(true)
+}
+
+model Page {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  content         String
+  metaDescription String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ContactMessage {
+  id         String   @id @default(cuid())
+  fullName   String
+  email      String
+  phone      String?
+  subject    String
+  message    String
+  isRead     Boolean  @default(false)
+  replyNotes String?
+  createdAt  DateTime @default(now())
+}
+
+model Branch {
+  id           String   @id @default(cuid())
+  title        String
+  city         String
+  district     String
+  address      String
+  phone        String
+  email        String?
+  workingHours String   @default("Hafta içi & Cts: 09:00 - 19:00")
+  mapUrl       String?
+  isActive     Boolean  @default(true)
+}
+
+model Integration {
+  id          String   @id // e.g. "TRENDYOL", "HEPSIBURADA", "PAYTR", "IYZICO", "HAVALE", "KAPIDA", "YURTICI", "ARAS", "SURAT", "DHL", "SMTP"
+  name        String
+  category    String   // "PAYMENT", "SHIPPING", "MARKETPLACE", "SYSTEM"
+  configJson  String   // JSON config
+  isActive    Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+model ModuleSetting {
+  id          String   @id // "BLOG", "REVIEWS", "COUPONS", "MARKETPLACE", "GOOGLE_TRANSLATE", "WHATSAPP", "COOKIE_CONSENT", "FAQ", "TESTIMONIALS"
+  name        String
+  description String
+  isActive    Boolean  @default(true)
+  category    String   @default("FEATURE")
+}
